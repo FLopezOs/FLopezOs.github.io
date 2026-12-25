@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2338c4"><meta name="robots" content="noindex">
+<title>En la frente</title>
+<meta name="claude:search" content="Juego de fiesta para adivinar palabras con el celular en la frente, parecido a Heads Up o Charadas. Los demás dan pistas y el teléfono se inclina hacia abajo si aciertas o hacia arriba si pasas; también se juega tocando la pantalla. Trae mazos en español latino, un mazo propio, equipos y marcador. Colores vivos, azul y amarillo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blue:#2338c4;--deep:#17248a;--yel:#ffd43a;--ink:#10174f;--cor:#ff6552;--ok:#0c8f55;--no:#d9480f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}body.on{overflow:hidden;position:fixed;inset:0;width:100%}
+body{background:var(--blue);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,.big{font-family:"Titan One",Impact,sans-serif;font-weight:400;line-height:1.05}
+h2{font-size:21px;font-weight:800;margin-bottom:10px}
+button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer;min-height:44px;border-radius:12px;font-weight:800}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{max-width:900px;margin:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:30px}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px;background:var(--yel);color:var(--ink);padding-left:max(5vw,16px);padding-right:max(5vw,16px);padding-top:18px;overflow:hidden}
+.hero h1{font-size:clamp(38px,9vw,84px);align-self:center}.hero>div{align-self:center;padding-bottom:18px}.hero p{margin-top:10px}.hero svg{width:100%;max-height:340px;display:block}
+.main{background:var(--yel);color:var(--ink);font-size:20px;padding:14px 26px}
+.ghost{background:var(--deep);padding:10px 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.team{display:flex;gap:8px;margin-bottom:8px}.team button{flex:none}
+input,textarea{background:#fff;color:var(--ink);border:0;border-radius:12px;padding:10px 14px;font-size:17px;width:100%}
+textarea{min-height:120px;resize:vertical}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.decks button{min-height:84px;padding:12px 14px;text-align:left;background:var(--deep);color:var(--c);line-height:1.15;font-size:18px;border:4px solid #0000}
+.decks button[aria-pressed=true]{background:var(--c);color:var(--ink);border-color:#fff}
+.decks small{display:block;font-size:14px;margin-top:4px}
+.seg{display:flex;gap:8px}.seg button{flex:1;background:var(--deep);padding:10px}.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.note{margin-top:10px;font-size:16px}
+.board{display:grid;gap:8px}.board div,.words li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--deep);border-radius:12px;padding:8px 16px}
+.board .on{background:#fff;color:var(--ink)}.board .big{font-size:28px}
+.words{list-style:none;margin:0;padding:0;display:grid;gap:6px}.words button{padding:8px 14px;background:var(--no)}.words button[aria-pressed=true]{background:var(--ok)}
+/* pantalla de juego: siempre horizontal */
+#play{position:fixed;inset:0;overflow:hidden;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#land{position:absolute;left:50%;top:50%;width:100vw;height:100vh;height:100dvh;transform:translate(-50%,-50%);display:grid;place-content:center;place-items:center;text-align:center;padding:52px 44px}
+#play.r90 #land,#play.r270 #land{width:100vh;width:100dvh;height:100vw}#play.r90 #land{transform:translate(-50%,-50%) rotate(90deg)}#play.r270 #land{transform:translate(-50%,-50%) rotate(270deg)}#play.r180 #land{transform:translate(-50%,-50%) rotate(180deg)}
+#word{max-width:100%;text-wrap:balance}
+#time,#pts{position:absolute;top:18px;font-size:30px}#time{left:36px}#pts{right:36px}
+.tap{position:absolute;bottom:0;height:100%;width:50%;background:none;display:flex;align-items:end;padding:18px 36px;border-radius:0;font-size:19px;color:inherit}.tap.l{left:0}.tap.r{right:0;justify-content:end}
+#ctl{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}#ctl button{background:#0002;padding:6px 14px;font-size:15px;white-space:nowrap}
+#test{font-size:20px;margin-top:10px}
+</style>
+</head><body style="margin:0">
+<div id="app"></div>
+<script>
+{
+const L=x=>x.split('|');
+const D=[
+["Películas","#ffd43a",L("Titanic|Shrek|Mi pobre angelito|Volver al futuro|Jurassic Park|El Rey León|Buscando a Nemo|Toy Story|Avatar|Matrix|El Padrino|Rocky|E.T.|Frozen|Los Increíbles|Piratas del Caribe|Tiburón|King Kong|Karate Kid|Top Gun|Gladiador|Los Cazafantasmas|Coco|Intensamente|Moana|Barbie|La Máscara|Mujer bonita|Misión imposible|Rápidos y furiosos|El exorcista|Harry Potter|Star Wars|Aladdín|Forrest Gump|¿Qué pasó ayer?|Machuca|El Grinch|La La Land|Madagascar")],
+["Personajes","#ff9ecb",L("Batman|Spider-Man|Superman|Mujer Maravilla|Hulk|Darth Vader|Yoda|Homero Simpson|Bob Esponja|Mickey Mouse|Pikachu|Mario Bros|La Sirenita|Cenicienta|Blancanieves|Peter Pan|Capitán Garfio|Pinocho|El Chavo del 8|Don Ramón|Quico|El Chapulín Colorado|Merlina|Drácula|Frankenstein|Sherlock Holmes|Tarzán|Goku|Garfield|Snoopy|Scooby-Doo|La Pantera Rosa|Condorito|Papelucho|El Guasón|Gollum|Chucky|Indiana Jones|James Bond|Los Minions")],
+["Famosos de Chile","#ff8a73",L("Alexis Sánchez|Arturo Vidal|Claudio Bravo|Gary Medel|Marcelo Salas|Iván Zamorano|Elías Figueroa|Marcelo Ríos|Nicolás Massú|Fernando González|Tomás González|Pedro Pascal|Don Francisco|Kike Morandé|Felipe Camiroaga|Cecilia Bolocco|Raquel Argandoña|Tonka Tomicic|Myriam Hernández|Mon Laferte|Américo|Los Prisioneros|Los Bunkers|Violeta Parra|Víctor Jara|Pablo Neruda|Gabriela Mistral|Isabel Allende|Stefan Kramer|Coco Legrand|Álvaro Salas|Daniela Vega|Arturo Prat|Bernardo O'Higgins|Profesor Rossa|Tía Pikachu|31 Minutos|Leo Rey|Christell|Benjamín Vicuña")],
+["Canciones","#8fe3ff",L("Despacito|La Macarena|Bohemian Rhapsody|Thriller|Billie Jean|Dancing Queen|La Bamba|Waka Waka|Hips Don't Lie|Livin' la vida loca|Gangnam Style|Aserejé|La gasolina|Tren al sur|El baile de los que sobran|Gracias a la vida|Provócame|Yo no soy esa mujer|Sobreviviré|YMCA|We Will Rock You|Let It Go|La camisa negra|Color esperanza|Bailando|Vivir mi vida|El reggaetón lento|Baby Shark|Cumpleaños feliz|Noche de paz|Rodolfo el reno|La vaca Lola|Los pollitos dicen|Devuélveme a mi chica|Persiana americana|De música ligera|Oye mi amor|Obsesión|Suavemente|Single Ladies")],
+["Actúalo sin hablar","#9bf0b0",L("Andar en bicicleta|Cambiar un pañal|Freír un huevo|Sacarse una selfie|Pisar un Lego|Hacer un asado|Bailar cueca|Lavarse los dientes|Ponerse lentes de contacto|Tener frío|Estar en un temblor|Matar un zancudo|Manejar en un taco|Volar en avión|Hacer yoga|Pescar|Planchar una camisa|Tocar la batería|Abrir una champaña|Nadar|Pasear a un perro que tira|Comer sopa muy caliente|Envolver un regalo|Subirse a la micro llena|Llorar con una película|Jugar tenis|Ordeñar una vaca|Caminar en tacones|Perder el celular|Despertar con caña|Tejer|Sacar la basura|Cortar cebolla|Atajar un penal|Armar la carpa|Dar a luz|Hacer dormir a una guagua|Bailar reggaetón|Buscar las llaves|Recibir un regalo feo")],
+["Animales","#ffb547",L("Elefante|Jirafa|Pingüino|Canguro|Cóndor|Huemul|Pudú|Llama|Gato|Pato|Gallina|Tiburón|Pulpo|Cangrejo|Mono|Gorila|León|Cocodrilo|Serpiente|Tortuga|Koala|Panda|Murciélago|Búho|Loro|Flamenco|Camello|Hipopótamo|Rinoceronte|Cebra|Lobo marino|Ballena|Delfín|Abeja|Hormiga|Zancudo|Araña|Caracol|Perezoso|Zorrillo")],
+["Bien chileno","#d6b3ff",L("Empanada de pino|Completo italiano|Terremoto|Pastel de choclo|Cazuela|Sopaipilla|Mote con huesillo|Pan con palta|Marraqueta|Chorrillana|Pebre|Manjar|Alfajor|Cola de mono|Pan de Pascua|Pisco sour|Once|Asado|Fonda|Volantín|Trompo|Copihue|Moái|Torres del Paine|Valparaíso|La Moneda|El Morro de Arica|San Pedro de Atacama|Costanera Center|La micro|El metro en hora peak|El Viejito Pascuero|Festival de Viña|La Teletón|El 18|El huaso|El quiltro|Temblor|La vega|Chiloé")],
+["Navidad","#ff7a7a",L("Viejito Pascuero|Reno|Rodolfo|Trineo|Árbol de Navidad|Estrella de Belén|Pesebre|Niño Jesús|Reyes Magos|Villancico|Pan de Pascua|Cola de mono|Pavo|Amigo secreto|Regalo|Papel de regalo|Bastón de caramelo|Mono de nieve|Duende|Polo Norte|Chimenea|Calcetín navideño|Luces de colores|Campana|Corona de Adviento|Misa del Gallo|Esfera del árbol|Carta al Viejito Pascuero|El Grinch|Mi pobre angelito|Abrazo de medianoche|Galletas de jengibre|Muérdago|Ángel|Burro|Oveja|Foto familiar|Envolver a última hora|Ticket de cambio|Vísperas")]];
+const app=document.getElementById('app'),KEY='en-la-frente';
+let s={t:['Equipo 1','Equipo 2'],p:[0,0],turn:0,d:[0,1],sec:60,mine:'',mode:'move',used:[],rot:0};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.t))s={...s,...x}}catch(e){}
+let perm='wait',P=null,g=null,view='home',res=[],bag=[],timer=0,left=0,phase='',armed=false,since=0,lock=null,ac=null,note='',noMove=false,src='',hist='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mine=()=>s.mine.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+const $=i=>document.getElementById(i);
+const beep=(f,t=.15,d=0)=>{try{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.25,ac.currentTime+d);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+t);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+t)}catch(e){}};
+const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const hero=`<div class="hero"><div><h1>En la frente</h1><p>Ellos te dan pistas, tú adivinas.</p></div><svg viewBox="0 0 320 300" role="img" aria-label="Persona riendo con un celular en la frente"><path d="M20 300Q30 232 118 226H214Q296 234 304 300Z" fill="#2338c4"/><path d="M214 226Q296 234 304 300H236Q246 254 200 226Z" fill="#17248a"/><path d="M134 196h56v36q-28 24-56 0Z" fill="#c9743f"/><path d="M78 110Q74 36 162 34T246 112Q250 212 162 214T78 110Z" fill="#e8955a"/><path d="M200 42Q250 60 246 116Q246 208 170 214Q222 190 220 120Q220 70 200 42Z" fill="#d17f47"/><path d="M70 112Q58 20 162 14Q266 20 254 112Q240 92 238 74Q160 58 86 74Q84 94 70 112Z" fill="#10174f"/><rect x="66" y="42" width="192" height="76" rx="12" fill="#10174f"/><rect x="76" y="50" width="172" height="60" rx="5" fill="#fff"/><text x="162" y="91" text-anchor="middle" font-family="Titan One,Impact,sans-serif" font-size="31" fill="#ff6552">¿Quién?</text><path d="M108 142q12-13 24 0M192 142q12-13 24 0" fill="none" stroke="#10174f" stroke-width="7" stroke-linecap="round"/><path d="M122 164h80q-4 36-40 36t-40-36Z" fill="#7d1f2b"/><path d="M128 164h68v9h-68Z" fill="#fff"/><path d="M262 300Q290 220 266 126L244 96q-8 0-6 14l8 30Q250 220 220 300Z" fill="#e8955a"/><path d="M58 300Q34 220 58 126L80 96q8 0 6 14l-8 30Q74 220 102 300Z" fill="#e8955a"/></svg></div>`;
+const motionNote=()=>s.mode==='tap'?'Un amigo, o tú con los pulgares, toca la mitad derecha si aciertas o la izquierda si pasas.':
+ perm==='granted'||perm==='wait'?'Celular en la frente, horizontal. Inclínalo hacia el suelo si aciertas y hacia el techo si pasas.':
+ perm==='prompt'?'La primera vez hay que dar permiso para leer el movimiento. La página se recarga y quedan listos.':
+ perm==='denied'?'El permiso de movimiento está rechazado. Actívalo en los permisos de esta página, o jueguen tocando.':
+ 'No llega el movimiento. Mientras tanto se juega tocando.';
+const V={
+home:()=>hero+`<main class="wrap"><section><h2>Mazos</h2><div class="decks">${[...D,['El nuestro','#ffffff',mine()]].map((d,i)=>`<button data-a="deck" data-i="${i}" style="--c:${d[1]}" aria-pressed="${s.d.includes(i)}">${d[0]}<small>${d[2].length} ${d[2].length===1?'carta':'cartas'}</small></button>`).join('')}</div>${s.d.includes(D.length)?`<label for="mine" style="display:block;margin:14px 0 6px">Escriban sus cartas, una por línea: tíos, apodos, anécdotas, frases de la mamá</label><textarea id="mine">${esc(s.mine)}</textarea>`:''}</section>
+<section><h2>Equipos</h2>${s.t.map((t,i)=>`<div class="team"><input id="t${i}" data-i="${i}" maxlength="22" aria-label="Nombre del equipo ${i+1}" value="${esc(t)}">${s.t.length>1?`<button class="ghost" data-a="del" data-i="${i}">Quitar</button>`:''}</div>`).join('')}${s.t.length<8?'<button class="ghost" data-a="add">Agregar equipo o jugador</button>':''}</section>
+<section><h2>Tiempo por turno</h2><div class="seg">${[45,60,90,120].map(n=>`<button data-a="sec" data-i="${n}" aria-pressed="${s.sec===n}">${n} s</button>`).join('')}</div></section>
+<section><h2>Cómo marcar</h2><div class="seg"><button data-a="mode" data-i="move" aria-pressed="${s.mode==='move'}">Moviendo el celular</button><button data-a="mode" data-i="tap" aria-pressed="${s.mode==='tap'}">Tocando</button></div><p class="note" id="note">${motionNote()}</p>${s.mode==='move'?'<button class="ghost" data-a="try" style="margin-top:10px">Probar el movimiento</button><p id="test" role="status"></p>':''}</section>
+<section><h2>Marcador</h2><div class="board">${s.t.map((t,i)=>`<div class="${i===s.turn?'on':''}"><span>${esc(t)}${i===s.turn?', le toca':''}</span><span class="big">${s.p[i]||0}</span></div>`).join('')}</div></section>
+<div class="row"><button class="main" data-a="go">Jugar: ${esc(s.t[s.turn])}</button>${s.p.some(Boolean)?'<button class="ghost" data-a="zero">Borrar puntos</button>':''}</div><p role="status">${note}</p></main>`,
+play:()=>`<div id="play"><div id="land"><span id="time" class="big"></span><span id="pts" class="big"></span><div id="word" class="big"></div></div></div>`,
+result:()=>{const n=res.filter(r=>r[1]).length;return `<main class="wrap"><div><h1 style="font-size:clamp(34px,8vw,60px)">${esc(s.t[s.turn])}: ${n} ${n===1?'acierto':'aciertos'}</h1><p class="note">¿Algo quedó mal marcado? Toca el botón para cambiarlo.</p></div><ul class="words">${res.map((r,i)=>`<li><span>${esc(r[0])}</span><button data-a="flip" data-i="${i}" aria-pressed="${r[1]}">${r[1]?'Correcta':'Pasó'}</button></li>`).join('')||'<li>No alcanzó a salir ninguna carta.</li>'}</ul><div class="row"><button class="main" data-a="next">Guardar y seguir</button><button class="ghost" data-a="redo">Repetir turno</button></div></main>`}};
+const draw=()=>{document.body.classList.toggle('on',view==='play');app.innerHTML=V[view]()};
+/* pantalla completa: esconde la barra del navegador; se mantiene entre turnos */
+const full=async()=>{try{const e=document.documentElement;if(!document.fullscreenElement)await e.requestFullscreen({navigationUI:'hide'});if(view==='play')await screen.orientation.lock('landscape')}catch(e){}refit()};
+const unlock=()=>{try{screen.orientation.unlock()}catch(e){}};
+addEventListener('fullscreenchange',()=>refit());
+addEventListener('pointerup',()=>{if(view==='play'&&!document.fullscreenElement)full()});
+const wide=()=>{const o=screen.orientation?.type;return o?o.startsWith('landscape'):screen.width!==screen.height&&window.orientation!==undefined?Math.abs(window.orientation)===90:innerWidth>innerHeight};
+const turnIt=()=>{const p=$('play');if(p)p.className='r'+(((wide()?0:90)+s.rot)%360)};
+const show=(txt,bg,fg)=>{const w=$('word'),l=$('land');if(!w)return;turnIt();$('play').style.background=bg;$('play').style.color=fg||'';w.textContent=txt;const W=l.clientWidth-88,H=l.clientHeight-104;let f=Math.min(H*.6,190);w.style.maxWidth=W+'px';do{w.style.fontSize=f+'px';f*=.92}while(f>18&&(w.scrollWidth>W+1||w.offsetHeight>H))};
+let shown=['','',''];const put=(...a)=>{shown=a;show(...a)};
+const refit=()=>{if(view==='play'){show(...shown);setTimeout(()=>{if(view==='play')show(...shown)},350)}};
+addEventListener('resize',refit);try{screen.orientation?.addEventListener('change',refit)}catch(e){}
+const hud=()=>{$('time').textContent=left;$('pts').textContent=res.filter(r=>r[1]).length};
+const deal=()=>{if(!bag.length){s.used=[];bag=pool()}const c=bag.pop();if(!c)return finish();s.used.push(c[0]);res.push([c[0],false]);phase='card';armed=false;put(c[0],c[1])};
+const pool=()=>{const all=s.d.flatMap(i=>i===D.length?mine().map(w=>[w,'#ffffff']):D[i][2].map(w=>[w,D[i][1]])),m=new Map(all),a=[...m],f=a.filter(x=>!s.used.includes(x[0]));return shuffle(f.length?f:a)};
+const mark=ok=>{if(phase!=='card')return;phase='flash';res[res.length-1][1]=ok;hud();put(ok?'¡Correcto!':'Paso',ok?'#0c8f55':'#d9480f','#fff');ok?(beep(660),beep(990,.2,.1)):beep(220,.25);buzz(ok?60:[40,60,40]);setTimeout(()=>{if(view==='play'&&phase==='flash')deal()},650)};
+const finish=()=>{clearInterval(timer);if(phase==='card')res.pop();phase='end';put('¡Tiempo!','#ff6552','#10174f');[0,.18,.36].forEach(d=>beep(440,.16,d));buzz([200,100,300]);save();setTimeout(()=>{if(phase!=='end')return;exit();view='result';draw();scrollTo(0,0)},1500)};
+const exit=()=>{clearInterval(timer);phase='';listen(false);try{lock?.release()}catch(e){}lock=null;unlock()};
+const count=()=>{phase='count';let n=3;put(n,'#ffd43a');beep(440);timer=setInterval(()=>{if(--n>0){put(n,'#ffd43a');beep(440)}else{clearInterval(timer);beep(880,.3);left=s.sec;hud();deal();timer=setInterval(()=>{left--;hud();if(left<=5&&left>0)beep(520,.08);if(left<=0)finish()},1000)}},1000)};
+/* g: +1 pantalla al techo, -1 al suelo, 0 vertical en la frente */
+const onOri=e=>{if(e.beta==null||e.gamma==null)return;const r=Math.PI/180;src='ori';feel(Math.cos(e.beta*r)*Math.cos(e.gamma*r))};
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
+const onMot=e=>{const a=e.accelerationIncludingGravity;if(src==='ori'||!a||a.z==null)return;const m=Math.hypot(a.x,a.y,a.z);if(m>4)feel(a.z/m*(ios?-1:1))};
+const listen=on=>{const f=on?addEventListener:removeEventListener;f('deviceorientation',onOri);f('devicemotion',onMot)};
+const feel=z=>{g=z;const up=Math.abs(g)<.4,q=$('test');if(q)q.textContent=up?'Llega bien: está vertical':g<0?'Llega bien: hacia el suelo (correcto)':'Llega bien: hacia el techo (paso)';
+ if(view!=='play'||!moving())return;
+ if(phase==='ready'){if(up){since=since||Date.now();if(Date.now()-since>900)count()}else since=0}
+ else if(phase==='card'){if(up)armed=true;else if(armed&&g<-.6)mark(true);else if(armed&&g>.6)mark(false)}};
+const moving=()=>s.mode==='move'&&!noMove;
+/* pedir el sensor ANTES de pantalla completa: ambos necesitan el mismo toque */
+const sensor=async()=>{g=null;src='';hist='';for(const E of [window.DeviceOrientationEvent,window.DeviceMotionEvent]){if(!E){hist+='sin API. ';continue}if(E.requestPermission)try{hist+=await E.requestPermission()+'. '}catch(e){hist+=e.name+'. '}}
+ listen(true);full();for(let i=0;i<25&&g===null;i++)await new Promise(r=>setTimeout(r,100));return g!==null};
+const taps=()=>{$('land').insertAdjacentHTML('beforeend','<button class="tap l" data-a="pass">Paso</button><button class="tap r" data-a="hit">¡Correcto!</button>')};
+const play=async()=>{
+ view='play';res=[];bag=pool();phase='ready';since=0;draw();$('play').insertAdjacentHTML('beforeend','<div id="ctl"><button data-a="spin">Girar texto</button><button data-a="quit">Salir</button></div>');scrollTo(0,0);
+ put('Pon el celular horizontal','#ffd43a');
+ const want=moving(),wait=want?sensor():null;
+ try{navigator.wakeLock?.request('screen').then(l=>{lock=l}).catch(()=>{})}catch(e){}
+ if(want){const ok=await wait;if(view!=='play'||phase!=='ready')return;
+  if(ok){put('Póntelo en la frente','#ffd43a');return}
+  noMove=true;listen(false);note='No llegó el movimiento del celular, así que quedó en modo tocar. Detalle: permiso '+perm+', sensor '+(hist||'sin respuesta')+(isSecureContext?'':' Contexto no seguro.')}
+ if(!want)full();taps();count()};
+const A={
+deck:d=>{const i=+d.i;s.d=s.d.includes(i)?s.d.filter(x=>x!==i):[...s.d,i];draw()},
+add:()=>{s.t.push('Equipo '+(s.t.length+1));s.p.push(0);draw()},
+del:d=>{s.t.splice(d.i,1);s.p.splice(d.i,1);s.turn=0;draw()},
+sec:d=>{s.sec=+d.i;draw()},mode:d=>{s.mode=d.i;note='';noMove=false;draw()},spin:()=>{s.rot=(s.rot+90)%360;show(...shown)},
+try:async()=>{$('test').textContent='Buscando el sensor...';if(perm==='prompt'&&P){const r=await P.request(['motion']);perm=r.motion||'unavailable'}const ok=await sensor();if(!ok&&$('test'))$('test').textContent='No llega. Detalle: permiso '+perm+', sensor '+(hist||'sin respuesta')+(isSecureContext?'':' Contexto no seguro.')},
+zero:()=>{s.p=s.t.map(()=>0);s.turn=0;draw()},
+go:async()=>{s.t=s.t.map((t,i)=>t.trim()||'Equipo '+(i+1));if(!pool().length){note='Elige al menos un mazo con cartas.';return draw()}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ note='';noMove=false;save();
+ if(moving()&&perm==='prompt'&&P){const r=await P.request(['motion']);perm=r.motion||'unavailable';if(perm!=='granted'){draw();return}}
+ play()},
+hit:()=>mark(true),pass:()=>mark(false),
+quit:()=>{exit();view='home';draw()},
+flip:d=>{res[d.i][1]=!res[d.i][1];draw()},redo:()=>play(),
+next:()=>{s.p[s.turn]=(s.p[s.turn]||0)+res.filter(r=>r[1]).length;s.turn=(s.turn+1)%s.t.length;view='home';draw();document.querySelector('.board').scrollIntoView({block:'center'})}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){A[b.dataset.a](b.dataset);save()}});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='mine')s.mine=t.value;else if(t.dataset.i)s.t[t.dataset.i]=t.value;save()});
+draw();
+(async()=>{try{P=await window.claude?.use?.('permissions')}catch(e){}
+ perm=P?await P.state('motion'):(window.claude?'unavailable':'granted');const n=$('note');if(n)n.textContent=motionNote()})();
+}
+</script>
+</body></html>
