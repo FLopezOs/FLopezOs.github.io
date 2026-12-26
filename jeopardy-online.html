@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#8c1226"><meta name="robots" content="noindex">
+<title>Jeopardy en línea</title><meta property="og:title" content="Jeopardy en línea"><meta property="og:description" content="Entra a la sala desde tu celular. El que aprieta primero responde.">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#8c1226;--deep:#5a0a18;--hall:#26060d;--cream:#fff0d2;--ink:#3a0710;--teal:#5fd6c4}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{background:var(--red);color:#fff;font:17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.main{background:var(--cream);color:var(--ink);font-weight:800;padding:12px 24px}
+.ghost{background:#0003;color:#fff;font-weight:600;padding:10px 16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* portada */
+.stage{display:block;width:100%;height:clamp(230px,36vw,400px)}
+.setup{display:grid;gap:28px;max-width:760px}
+.setup h2{font-size:20px;margin-bottom:10px}
+.team{display:flex;gap:8px;margin-bottom:8px}
+.team input,.bet input{flex:1;background:#fff;color:var(--ink);border:0;border-radius:8px;padding:10px 14px;min-height:46px;font-size:17px;font-weight:600}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pick button{background:var(--deep);text-align:left;padding:14px 16px}
+.pick button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.pick b{display:block;font-size:18px}.pick span{font-size:15px}
+.rules{padding-left:20px;margin:0;display:grid;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1 0 64px;background:var(--deep);padding:10px;font-weight:600}.seg button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#auto{background:var(--teal);color:#06302a;border-radius:8px;padding:12px 16px;font-weight:800;margin-top:16px}
+.clock.low{color:#ff9c9c}
+/* marcador */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.top h1{font-size:clamp(24px,4vw,38px)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:22px}
+.score div{background:var(--deep);border-radius:8px;padding:8px 14px}
+.score .on{background:var(--teal);color:#06302a}
+.score p{font-weight:600;overflow-wrap:anywhere;font-size:15px}.score .num{font-size:28px}
+.score small{font-size:13px;font-weight:600}
+/* tablero */
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cat{display:grid;gap:10px;grid-template-rows:64px;align-content:start}
+.cat h3{font-size:17px;line-height:1.2;align-self:end;text-align:center;font-weight:800}
+.cat>div{display:grid;gap:10px}
+.tk{min-height:72px;font-size:30px;background:radial-gradient(circle at 0 50%,#0000 9px,var(--cream) 10px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 9px,var(--cream) 10px) right/51% 100% no-repeat;color:var(--red);border-radius:6px}
+.tk:hover{color:#000}
+.tk.used{background:#0002;color:#ffffff80;font-size:20px}
+@media(max-width:760px){.board{grid-template-columns:1fr;gap:16px}.cat{grid-template-rows:auto;gap:6px}.cat h3{text-align:left}.cat>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tk{min-height:54px;font-size:21px}.tk.used{font-size:16px}}
+/* sala */
+.hall{min-height:100vh;background:linear-gradient(#26060d,#140307)}
+.info{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-weight:600}
+.clock{font-size:34px;color:var(--teal);min-width:2ch;text-align:right;background:none}
+.screen{background:linear-gradient(#fffdf6,#f3e6cc);color:var(--ink);border-radius:6px;min-height:clamp(230px,40vh,400px);padding:clamp(20px,4vw,48px);display:grid;place-content:center;text-align:center;gap:14px;box-shadow:0 0 70px #ffe9bd3d}
+.screen .q{font-size:clamp(23px,3.6vw,40px);line-height:1.2;font-weight:800;text-wrap:balance}
+.screen .en{font-size:18px;font-style:italic}
+.screen .a{font-family:Limelight,Georgia,serif;font-size:clamp(28px,4.6vw,50px);line-height:1.1;color:var(--red)}
+.heads{display:block;width:100%;height:64px;margin-top:22px}
+.dbl{background:var(--teal);color:#06302a;padding:3px 12px;border-radius:99px;font-weight:800}
+.mark{display:grid;gap:8px;margin-block:14px 20px}
+.mark>div{display:flex;align-items:center;gap:8px;background:#ffffff14;border-radius:8px;padding:6px 6px 6px 14px}
+.mark span{flex:1;font-weight:600;overflow-wrap:anywhere}
+.mark button{background:#ffffff1f;padding:8px 14px;font-weight:600}
+.mark .ok[aria-pressed=true]{background:var(--teal);color:#06302a}
+.mark .no[aria-pressed=true]{background:#ff9c9c;color:#4a0000}
+.bet{display:grid;gap:10px;margin-block:16px 20px}.bet label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bet span{flex:1 1 160px;font-weight:600}.bet input{flex:0 1 150px}
+.rank{list-style:none;padding:0;margin:24px 0;display:grid;gap:8px}
+.rank li{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--deep);border-radius:8px;padding:10px 18px;font-weight:600}
+.rank li.w{background:var(--cream);color:var(--ink)}.rank .num{font-size:28px}
+
+.net,.note{background:var(--teal);color:#06302a;border-radius:8px;padding:10px 16px;font-weight:800;margin-block:0 16px}.screen+.note{margin-top:16px}
+.net{background:#ff9c9c;color:#4a0000}.code{font-size:clamp(52px,16vw,96px);letter-spacing:.08em}
+.link{background:var(--deep);border-radius:8px;padding:10px 14px;margin-block:8px 12px;overflow-wrap:anywhere;user-select:all}
+.buzz{display:block;width:100%;min-height:clamp(150px,28vh,260px);margin-top:20px;border-radius:24px;background:#e0213f;color:#fff;font:400 clamp(52px,14vw,110px)/1 Limelight,Georgia,serif;box-shadow:0 12px 0 #7a0c1e;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.buzz:active{transform:translateY(8px);box-shadow:0 4px 0 #7a0c1e}.buzz:disabled{background:#5b3a41;box-shadow:none;font:800 22px/1.3 Figtree,sans-serif;color:#fff;cursor:default}
+.who,.mine h2{font-size:26px;margin-block:18px 10px}.said{font-size:24px;font-weight:800}
+.hostbox{border:2px dashed #ffffff55;border-radius:12px;padding:14px 16px;margin-top:24px;display:grid;gap:10px;justify-items:start}
+.tk:disabled{cursor:default}.team .main{flex:none}
+</style></head><body style="margin:0">
+<div id="app"></div>
+<script src="mqtt.min.js"></script>
+<script>
+{
+const B=[
+{n:"Función estelar",d:"Navidad, terror, animadas y cine latino",f:["¿Qué película de 2009 es la más taquillera de la historia, sin ajustar por inflación?","Avatar"],dbl:["1-3","4-2"],c:[
+["Frases inolvidables",[["“Los ogros son como las cebollas.”","Shrek","Ogres are like onions."],["“¡Wakanda por siempre!”","Pantera Negra","Wakanda forever!"],["“¡Esto es Esparta!”","300","This is Sparta!"],["“¡Saluda a mi pequeño amigo!”","Caracortada (Scarface)","Say hello to my little friend!"],["“Francamente, querida, me importa un bledo.”","Lo que el viento se llevó","Frankly, my dear, I don't give a damn."]]],
+["Animadas",[["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["En Intensamente, ¿de qué color es Furia?","Rojo"],["En la película Coco, ¿quién es Coco?","La bisabuela de Miguel"],["¿Cómo se llama la rata cocinera de Ratatouille?","Remy"],["¿Cuál fue el primer largometraje animado de Disney, estrenado en 1937?","Blanca Nieves y los siete enanos"]]],
+["Navidad en el cine",[["En Mi pobre angelito 2, ¿en qué ciudad se pierde Kevin?","Nueva York"],["¿Qué actor se puso el traje verde en El Grinch (2000)?","Jim Carrey"],["En Gremlins, ¿a partir de qué hora está prohibido alimentar a un mogwai?","Después de la medianoche"],["¿En qué edificio ocurre Duro de matar, en plena Nochebuena?","Nakatomi Plaza"],["¿Cómo se llama el ángel que quiere ganarse sus alas en ¡Qué bello es vivir!?","Clarence"]]],
+["Chile y Latinoamérica",[["¿Qué actor nacido en Chile es Reed Richards en Los 4 Fantásticos: Primeros pasos?","Pedro Pascal"],["¿En qué película de Andrés Wood un niño de población entra a un colegio de élite en 1973?","Machuca"],["¿Qué imitador chileno llenó los cines en 2012 con una película que lleva su nombre?","Stefan Kramer"],["¿Qué actor argentino protagoniza El secreto de sus ojos y Nueve reinas?","Ricardo Darín"],["¿Qué cortometraje animado chileno ganó el Oscar en 2016?","Historia de un oso"]]],
+["Terror",[["¿Cómo se llama el payaso de It (Eso)?","Pennywise"],["¿Qué muñeca aparece en El conjuro y después tuvo su propia saga?","Annabelle"],["En El aro, ¿cuántos días de vida te quedan después de ver el video?","Siete"],["¿Cómo se llama el motel de Psicosis?","Motel Bates"],["¿Cómo se llama la niña poseída de El exorcista?","Regan"]]],
+["Adivina por la trama",[["Abren un parque con dinosaurios vivos y todo sale pésimo.","Jurassic Park"],["Tres amigos despiertan en Las Vegas sin recordar nada: hay un tigre en el baño y falta el novio.","¿Qué pasó ayer?"],["Un ladrón se mete en sueños ajenos, esta vez para plantar una idea.","El origen (Inception)"],["En Seúl, una familia pobre se infiltra uno por uno como empleados de una familia rica.","Parásitos"],["Un hombre que no puede crear recuerdos nuevos se tatúa pistas para encontrar a un asesino.","Memento (Amnesia)"]]]]},
+{n:"Trasnoche",d:"Superhéroes, música, romance y premios Oscar",f:["¿Qué película muda ganó el primer Oscar a Mejor Película, en 1929?","Alas (Wings)"],dbl:["0-3","5-2"],c:[
+["Más frases",[["“Yo soy Groot.”","Guardianes de la Galaxia","I am Groot."],["“¿Qué, acaso es difícil?”","Legalmente rubia","What, like it's hard?"],["“Solo soy una chica, parada frente a un chico, pidiéndole que la ame.”","Un lugar llamado Notting Hill","I'm just a girl, standing in front of a boy, asking him to love her."],["“Tengo a un viejo amigo para la cena.”","El silencio de los inocentes","I'm having an old friend for dinner."],["“Bueno, nadie es perfecto.”","Una Eva y dos Adanes","Well, nobody's perfect."]]],
+["Superhéroes",[["¿Qué ciudad protege Superman?","Metrópolis"],["¿Cómo se llama el martillo de Thor?","Mjolnir"],["¿De qué metal es el escudo del Capitán América?","Vibranio"],["¿Qué actor ganó un Oscar póstumo por interpretar al Guasón?","Heath Ledger"],["¿Quién dirigió el Batman de 1989, con Michael Keaton?","Tim Burton"]]],
+["Música de película",[["¿Qué banda retrata Bohemian Rhapsody?","Queen"],["¿De qué grupo sueco son las canciones de Mamma Mia!?","ABBA"],["¿Quién canta el tema principal de Titanic?","Céline Dion"],["¿Qué compositor hizo la música de Star Wars, Tiburón e Indiana Jones?","John Williams"],["¿Qué musical fue anunciado por error como Mejor Película en los Oscar de 2017?","La La Land"]]],
+["Románticas y de amigas",[["¿Qué actriz protagoniza Mujer bonita?","Julia Roberts"],["En Chicas pesadas, ¿qué día se visten de rosado?","Los miércoles"],["¿Qué actriz interpreta a las dos hermanas en Juego de gemelas (1998)?","Lindsay Lohan"],["En Como si fuera la primera vez, ¿qué le pasa a Lucy cada noche?","Pierde los recuerdos del día"],["¿En qué obra de Shakespeare se basa 10 cosas que odio de ti?","La fierecilla domada"]]],
+["Premios Oscar",[["¿Qué actor le pegó una cachetada a Chris Rock en la ceremonia de 2022?","Will Smith"],["¿Con qué película ganó Leonardo DiCaprio su primer Oscar?","El renacido (Revenant)"],["¿Qué director ganó por Oppenheimer?","Christopher Nolan"],["¿Qué director mexicano ganó por La forma del agua?","Guillermo del Toro"],["¿Qué actriz ganó cuatro Oscar de actuación, el récord histórico?","Katharine Hepburn"]]],
+["Adivina por la trama",[["Una muñeca deja su mundo rosado perfecto para conocer el mundo real.","Barbie"],["Un arqueólogo de látigo y sombrero les tiene terror a las serpientes.","Indiana Jones"],["Un hombre descubre que toda su vida es un programa de televisión.","The Truman Show"],["Un meteorólogo malhumorado vive el mismo 2 de febrero una y otra vez.","Hechizo del tiempo"],["Todo el jurado quiere condenar al acusado, menos uno.","12 hombres en pugna"]]]]},
+{"n": "Disney y Pixar", "d": "Princesas, villanos, canciones y Pixar", "f": ["¿En qué año se inauguró Disneylandia, en California?", "1955"], "dbl": ["2-3", "4-2"], "c": [["Princesas", [["¿Qué pierde Cenicienta al salir corriendo del baile?", "Su zapatilla de cristal"], ["¿Cómo se llama el dragón que acompaña a Mulán?", "Mushu"], ["¿Qué princesa sueña con abrir un restaurante en Nueva Orleans?", "Tiana"], ["¿Cómo se llama el tigre de Jazmín?", "Rajá"], ["En Valiente, ¿en qué animal se transforma la mamá de Mérida?", "En osa"]]], ["Villanos", [["¿Cómo se llama el tío malvado de Simba?", "Scar"], ["¿Quién quiere hacerse un abrigo de dálmatas?", "Cruella de Vil"], ["¿Qué villana le quita la voz a Ariel?", "Úrsula"], ["¿Cómo se llama el loro de Jafar?", "Iago"], ["¿En qué película el villano es el Dr. Facilier?", "La princesa y el sapo"]]], ["Pixar", [["¿Cómo se llama el niño dueño de los juguetes en la primera Toy Story?", "Andy"], ["¿Cómo le dice Sulley a la niña de Monsters Inc.?", "Boo"], ["¿Cómo se llama la robot que enamora a Wall-E?", "Eva"], ["En Up, ¿a qué lugar de Sudamérica quiere llegar Carl con su casa?", "Cataratas del Paraíso"], ["¿Cómo se llama el pueblo italiano de Luca?", "Portorosso"]]], ["¿De qué película es la canción?", [["“Libre soy”", "Frozen"], ["“Yo soy tu amigo fiel”", "Toy Story"], ["“No se habla de Bruno”", "Encanto"], ["“Un mundo ideal”", "Aladdín"], ["“Busca lo más vital”", "El libro de la selva"]]], ["Animales y ayudantes", [["¿Qué animal es Dumbo?", "Un elefante"], ["¿Cómo se llama el reno de Kristoff?", "Sven"], ["¿Cómo se llama el gallo de Moana?", "Hei Hei"], ["¿Cómo se llama el camaleón de Rapunzel?", "Pascal"], ["¿Cómo se llama el gatito de Geppetto?", "Fígaro"]]], ["Trama Disney", [["Un pez payaso cruza el océano para encontrar a su hijo.", "Buscando a Nemo"], ["Una coneja policía y un zorro estafador resuelven un caso.", "Zootopia"], ["Un emperador egoísta termina convertido en llama.", "Las locuras del emperador"], ["Un niño genio y un robot inflable forman un equipo de superhéroes.", "Grandes héroes"], ["Un profesor de música cae en una alcantarilla y su alma termina en otro mundo.", "Soul"]]]]},
+{"n": "Chile lindo", "d": "Comida, historia, música, tele y deporte", "f": ["¿En qué año ganó Gabriela Mistral el Premio Nobel?", "1945"], "dbl": ["1-3", "3-2"], "c": [["A la mesa", [["¿Qué tres ingredientes van sobre la vienesa de un completo italiano?", "Palta, tomate y mayonesa"], ["¿De qué sabor es el helado del terremoto?", "Piña"], ["¿Qué fruta seca es el huesillo?", "Durazno"], ["¿Qué plato chilote se cocina en un hoyo con piedras calientes?", "Curanto"], ["¿Qué tipo de ají ahumado es la base del merkén?", "Cacho de cabra"]]], ["Geografía", [["¿Qué desierto del norte es famoso por ser de los más áridos del mundo?", "Desierto de Atacama"], ["¿A qué región pertenece Isla de Pascua?", "Valparaíso"], ["¿Cuál es la capital de la Región de Los Lagos?", "Puerto Montt"], ["¿Cuál es la montaña más alta de Chile?", "Ojos del Salado"], ["¿Cuál es el lago más grande de Chile, compartido con Argentina?", "General Carrera"]]], ["Historia", [["¿En qué año fue la Primera Junta de Gobierno?", "1810"], ["¿Cuántos mineros rescataron de la mina San José en 2010?", "33"], ["¿Cómo se llamaba el barco de Arturo Prat en el Combate Naval de Iquique?", "Esmeralda"], ["¿Con el nombre de qué ciudad se conoce el terremoto de 1960, el más fuerte registrado?", "Valdivia"], ["¿Qué batalla de abril de 1818 aseguró la Independencia?", "Batalla de Maipú"]]], ["Música chilena", [["¿Qué banda canta “El baile de los que sobran”?", "Los Prisioneros"], ["¿Quién compuso “Gracias a la vida”?", "Violeta Parra"], ["¿Quién canta “Tu falta de querer”?", "Mon Laferte"], ["¿Quién fue el vocalista más famoso de La Ley?", "Beto Cuevas"], ["¿Qué banda grabó el disco Alturas de Machu Picchu?", "Los Jaivas"]]], ["La tele", [["¿Qué noticiero de títeres conduce Tulio Triviño?", "31 Minutos"], ["¿Cuál es el nombre real de Don Francisco?", "Mario Kreutzberger"], ["¿Qué matinal de TVN condujo Felipe Camiroaga?", "Buenos Días a Todos"], ["¿En qué isla transcurre la teleserie Iorana?", "Isla de Pascua"], ["¿En qué año fue la primera Teletón?", "1978"]]], ["Deporte", [["¿A qué selección le ganó Chile la final de la Copa América 2015?", "Argentina"], ["¿Qué tenista chileno fue número uno del mundo en 1998?", "Marcelo Ríos"], ["¿En qué Juegos Olímpicos ganaron el oro en dobles Massú y González?", "Atenas 2004"], ["¿En qué lugar terminó Chile en el Mundial de 1962?", "Tercero"], ["¿Quién ganó el oro en tiro skeet en París 2024?", "Francisca Crovetto"]]]]},
+{"n": "Maratón de series", "d": "Comedias, suspenso, teleseries y dibujos", "f": ["¿En qué año se estrenó Friends?", "1994"], "dbl": ["0-3", "4-2"], "c": [["Comedias", [["¿Cómo se llama la cafetería de Friends?", "Central Perk"], ["¿En qué ciudad viven los Simpson?", "Springfield"], ["¿Cómo se llama la empresa de papel de The Office, la versión de Estados Unidos?", "Dunder Mifflin"], ["¿En qué ciudad viven los protagonistas de The Big Bang Theory?", "Pasadena"], ["¿Cómo se llama el vecino alocado de Seinfeld?", "Kramer"]]], ["Suspenso y drama", [["¿Qué materia enseñaba Walter White en Breaking Bad?", "Química"], ["¿A qué pintor imitan las máscaras de La casa de papel?", "Salvador Dalí"], ["¿Qué comida congelada ama Eleven en Stranger Things?", "Los waffles"], ["¿Qué número tenía el vuelo de Oceanic en Lost?", "815"], ["¿En qué ciudad ocurre The Wire?", "Baltimore"]]], ["De cabros chicos", [["¿Dónde se esconde el Chavo del 8?", "En un barril"], ["¿Cuál es la comida favorita del Chavo?", "La torta de jamón"], ["¿Cuántas esferas del dragón hay que reunir en Dragon Ball?", "Siete"], ["¿Qué constelación protege a Seiya en Los Caballeros del Zodiaco?", "Pegaso"], ["¿Cómo se llama el gato de Gargamel en Los Pitufos?", "Azrael"]]], ["Teleseries latinas", [["¿De qué país es Yo soy Betty, la fea?", "Colombia"], ["¿En qué empresa trabaja Betty?", "Ecomoda"], ["¿Quién protagonizó Marimar y María la del Barrio?", "Thalía"], ["¿Qué villana gritó “¡Maldita lisiada!”?", "Soraya Montenegro"], ["¿Qué actriz protagonizó Rubí en 2004?", "Bárbara Mori"]]], ["Fantasía", [["¿De qué casa es Arya en Game of Thrones?", "Stark"], ["¿Cómo se llama la mano que camina sola en Los Locos Addams?", "Dedos"], ["¿Cuál es el verdadero nombre de Baby Yoda?", "Grogu"], ["¿Cómo se llama la cabina azul en la que viaja Doctor Who?", "TARDIS"], ["Di el nombre de uno de los tres dragones de Daenerys.", "Drogon, Rhaegal o Viserion"]]], ["Trama de serie", [["Personas endeudadas compiten en juegos infantiles mortales.", "El juego del calamar"], ["Un médico antipático con bastón resuelve casos imposibles.", "Dr. House"], ["Un forense de Miami mata en secreto a otros asesinos.", "Dexter"], ["Un ingeniero se tatúa los planos de una cárcel para sacar a su hermano.", "Prison Break"], ["Unos empleados se operan para separar los recuerdos del trabajo y los de la casa.", "Severance"]]]]},
+{"n": "Ochentas y noventas", "d": "Cine, música, juguetes y tele retro", "f": ["¿En qué año se estrenó la primera Jurassic Park?", "1993"], "dbl": ["3-3", "1-2"], "c": [["Cine de los 80", [["¿Qué auto es la máquina del tiempo en Volver al futuro?", "Un DeLorean"], ["¿Cómo se llama el maestro de Daniel en Karate Kid?", "Señor Miyagi"], ["¿De qué dulce está hecho el gigante que ataca Nueva York en Los Cazafantasmas?", "De malvavisco"], ["¿Cómo se llama el niño que encuentra a E.T.?", "Elliott"], ["¿Qué actor interpretó a Ferris Bueller?", "Matthew Broderick"]]], ["Cine de los 90", [["¿Cómo se llaman los enamorados de Titanic?", "Jack y Rose"], ["¿Qué actor protagonizó La Máscara?", "Jim Carrey"], ["¿Qué actor fue El joven manos de tijera?", "Johnny Depp"], ["¿Qué cantante protagonizó El guardaespaldas?", "Whitney Houston"], ["En Máxima velocidad, ¿bajo cuántas millas por hora explota el bus?", "50 millas por hora"]]], ["Éxitos de radio", [["¿Quién cantaba “Thriller”?", "Michael Jackson"], ["¿Qué grupo cantaba “Wannabe”?", "Spice Girls"], ["¿En qué banda cantaba Kurt Cobain?", "Nirvana"], ["¿Quién cantaba “Girls Just Want to Have Fun”?", "Cyndi Lauper"], ["¿Qué dúo español creó “Macarena”?", "Los del Río"]]], ["Juguetes y aparatos", [["¿Qué mascota virtual japonesa había que alimentar para que no muriera?", "Tamagotchi"], ["¿Con qué útil escolar se rebobinaba un casete?", "Un lápiz"], ["¿Qué animal protagonizaba el juego clásico de los Nokia?", "Una culebra"], ["¿Qué apellido lleva el cubo de colores que inventó un húngaro?", "Rubik"], ["¿Qué videojuego de bloques creó el ruso Alekséi Pázhitnov?", "Tetris"]]], ["Tele retro", [["¿Qué serie mostraba salvavidas corriendo de traje rojo en la playa?", "Baywatch (Guardianes de la bahía)"], ["¿Qué extraterrestre peludo quería comerse al gato?", "Alf"], ["¿Qué héroe se salvaba con un clip y una cortaplumas?", "MacGyver"], ["¿Cómo se llama el auto que habla en El auto fantástico?", "KITT"], ["¿Cómo se llama la compañera de Mulder en Los expedientes secretos X?", "Dana Scully"]]], ["Pasó en esos años", [["¿Qué muro cayó en 1989?", "El Muro de Berlín"], ["¿Qué país ganó el Mundial de 1986?", "Argentina"], ["¿Qué cometa pasó cerca de la Tierra en 1986?", "Halley"], ["¿Cómo se llamaba la oveja clonada en 1996?", "Dolly"], ["¿Qué país ganó el Mundial de 1998?", "Francia"]]]]}];
+const folds=(x,d)=>Array.from({length:6},(_,i)=>`<path d="M${x+d*i*42} 0h${d*42}Q${x+d*(i*34+40)} 200 ${x+d*(i*24+26)} 400h${-d*26}Q${x+d*i*34} 200 ${x+d*i*42} 0Z" fill="url(#f)"/>`).join('');
+const stage=`<svg class="stage" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Telón de cine abierto con el título Jeopardy en línea"><defs><linearGradient id="f"><stop stop-color="#5a0a18"/><stop offset=".5" stop-color="#c01f38"/><stop offset="1" stop-color="#6d0d1e"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#f3e0bb"/></linearGradient></defs><rect width="1000" height="400" fill="#26060d"/><rect x="265" y="66" width="470" height="250" rx="5" fill="url(#g)"/><text x="500" y="182" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="78" fill="#8c1226">Jeopardy</text><text x="500" y="262" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="60" fill="#3a0710">en línea</text>${folds(0,1)}${folds(1000,-1)}${Array.from({length:10},(_,i)=>`<path d="M${i*100} 0h100v34Q${i*100+50} 84 ${i*100} 34Z" fill="#a3172d"/><path d="M${i*100} 34Q${i*100+50} 84 ${i*100+100} 34" fill="none" stroke="#fff0d2" stroke-width="5"/>`).join('')}${Array.from({length:9},(_,i)=>`<g transform="translate(${i*66+205} ${340+i%2*6})" fill="${i%2?'#5a0a18':'#430812'}"><circle cx="30" cy="20" r="19"/><path d="M-6 80Q0 40 30 40T66 80Z"/></g>`).join('')}</svg>`;
+
+const app=document.getElementById('app'),$=i=>document.getElementById(i);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('jeo-'+k));localStorage.setItem('jeo-'+k,JSON.stringify(v))}catch(e){return null}};
+const rnd=n=>Math.random()*n|0,num=(x,a,b)=>Math.min(b,Math.max(a,Math.round(+x)||0));
+const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',mk=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>AB[x%32]).join('');
+const clean=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+const me=store('id')||mk(10);store('id',me);
+let mode='home',S=null,V=null,code='',err='',myName=store('name')||'',pick=0,secs=20,ac=null,mute=!!store('mute'),peek=false,shown={r:-1,at:0},sent=-1,last='',left=0,seenAt=0,netOk=false;
+/* ---------- sonido ---------- */
+const beep=(f,d=.15,w=0,type='sine',v=.3)=>{if(mute||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}};
+const SND={alarm:()=>{for(let i=0;i<8;i++)beep(i%2?660:880,.17,i*.17,'square',.22)},buzz:()=>{beep(520,.12,0,'square');beep(780,.3,.12,'square')},ok:()=>{beep(660,.15);beep(990,.3,.12)},no:()=>beep(180,.4,0,'sawtooth',.18),win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.35,i*.15))};
+addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}});
+const awake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode!=='home')awake()});
+/* ---------- red: dos servicios publicos a la vez, mensajes cifrados con el codigo ---------- */
+const URLS=/*URLS*/['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']/*END*/;
+let cs=[],key=null,topic='';
+const te=new TextEncoder(),td=new TextDecoder();
+const join=async()=>{cs.forEach(c=>c.end(true));cs=[];const h=await crypto.subtle.digest('SHA-256',te.encode('jeopardy-familia|'+code));key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode('clave|'+code)),'AES-GCM',false,['encrypt','decrypt']);
+ topic='jeofam/'+[...new Uint8Array(h)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const mine=topic+(mode==='host'?'/up':'/st');
+ for(const u of URLS){const c=mqtt.connect(u,{clientId:'jf'+mk(14),connectTimeout:9000,reconnectPeriod:2500,keepalive:25});c.on('connect',()=>{c.subscribe(mine,()=>{mode==='host'?cast():hello()});net()});c.on('close',net);c.on('error',()=>{});c.on('message',async(t,b)=>{try{const d=new Uint8Array(b),m=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));mode==='host'?up(m):down(m)}catch(e){}});cs.push(c)}};
+const send=async(ch,o)=>{if(!key)return;const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(o)))),b=new Uint8Array(12+e.length);b.set(iv);b.set(e,12);for(const c of cs)if(c.connected)c.publish(topic+ch,b)};
+const net=()=>{netOk=cs.some(c=>c.connected);const n=$('net');if(!n)return;const lost=mode==='player'&&V&&Date.now()-seenAt>12000;n.hidden=netOk&&!lost;n.textContent=netOk?'Se perdió la señal del animador. Esperando que vuelva...':'Sin conexión. Reintentando...'};
+/* ---------- animador: el que lleva la partida ---------- */
+const board=()=>S.mix?{n:'Al azar',f:B[S.mix[0][0]].f,dbl:S.mixd,c:S.mix.map(([b,c])=>B[b].c[c])}:B[S.b];
+const makeMix=()=>{const all=B.flatMap((b,i)=>b.c.map((c,j)=>[i,j,c[0]])),out=[],names=new Set();while(out.length<6){const x=all.splice(rnd(all.length),1)[0];if(!names.has(x[2])){names.add(x[2]);out.push([x[0],x[1]])}}const a=rnd(6),b=(a+1+rnd(5))%6;return [out,[a+'-'+(2+rnd(3)),b+'-'+(2+rnd(3))]]};
+const P=id=>S.P.find(p=>p.id===id);
+const val=k=>(+k.split('-')[1]+1)*100*(board().dbl.includes(k)?2:1);
+let T=0,pool=[],seq=Date.now();
+/* lo que ven todos: nunca incluye la respuesta antes de tiempo */
+const view=()=>{const b=board(),v={ph:S.ph,host:S.host,turn:S.turn,P:S.P.map(p=>({id:p.id,name:p.name,pts:p.pts})),bn:b.n,sec:S.sec,r:S.r,note:S.note,snd:S.snd};
+ if(S.ph==='board'){v.cats=b.c.map(c=>c[0]);v.used=S.used}
+ if(S.ph==='q'||S.ph==='ans'){const [i,j]=S.k.split('-'),q=b.c[i][1][j];Object.assign(v,{cat:b.c[i][0],val:val(S.k),dbl:b.dbl.includes(S.k),q:q[0],en:q[2]||'',buzz:S.buzz,txt:S.txt,out:S.out});if(S.ph==='ans')v.a=q[1]}
+ if(S.ph[0]==='f'){v.done=S.P.filter(p=>S.ph==='fbet'?p.id in S.bets:p.id in S.fans).map(p=>p.id);if(S.ph!=='fbet')v.q=b.f[0];if(S.ph==='fj'){v.a=b.f[1];v.bets=S.bets;v.fans=S.fans;v.fok=S.fok}}
+ return v};
+const cast=()=>{if(mode!=='host'||!S)return;seq=Math.max(seq+1,Date.now());send('/st',{seq,left:S.left,v:view()})};
+const push=snd=>{if(snd){S.snd=[snd,(S.snd?.[1]||0)+1];if(snd!=='win')SND[snd]()}store('host',S);V=view();left=S.left;draw();cast()};
+const toBoard=()=>{S.ph='board';S.buzz=null;S.k=null;S.left=0;peek=false;if(Object.keys(S.used).length===30)S.note='Se jugaron todas. ¡A la gran final!';push()};
+const reveal=(note,snd)=>{S.ph='ans';S.note=note;S.left=9;pool=[];push(snd)};
+const nextTurn=()=>{const i=S.P.findIndex(p=>p.id===S.turn);S.turn=S.P[(i+1)%S.P.length].id};
+const open=k=>{if(S.ph!=='board'||S.used[k]||!/^[0-5]-[0-4]$/.test(k))return;Object.assign(S,{ph:'q',k,buzz:null,txt:'',out:[],note:'',left:S.sec,r:S.r+1});S.used[k]=1;peek=false;push()};
+/* junta medio segundo de botonazos y gana la reaccion mas rapida, asi la mala señal no castiga */
+const buzzIn=(id,r,ms)=>{if(S.ph!=='q'||S.buzz||r!==S.r||S.out.includes(id)||!P(id)||pool.some(x=>x[0]===id))return;pool.push([id,num(ms,0,1e6)]);if(pool.length===1)setTimeout(()=>{if(S.ph!=='q'||S.buzz||!pool.length||r!==S.r)return pool=[];pool.sort((a,b)=>a[1]-b[1]);S.buzz=pool[0][0];S.rest=S.left;S.left=20;S.txt='';S.note=P(S.buzz).name+' apretó primero'+(pool.length>1?', por '+((pool[1][1]-pool[0][1])/1000).toFixed(2)+' s':'');pool=[];push('buzz')},500)};
+const judge=ok=>{if(S.ph!=='q'||!S.buzz)return;const p=P(S.buzz),v=val(S.k);p.pts+=ok?v:-v;if(ok){S.turn=p.id;return reveal('¡Correcto! '+p.name+' suma '+v,'ok')}
+ S.out.push(p.id);if(peek&&!S.out.includes(S.host))S.out.push(S.host);S.buzz=null;S.txt='';S.r++;peek=false;
+ if(S.P.every(x=>S.out.includes(x.id))){nextTurn();return reveal(p.name+' falló y pierde '+v+'. No queda nadie más.','no')}
+ S.left=Math.max(10,S.rest||0);S.note=p.name+' falló y pierde '+v+'. ¡Los demás pueden robar!';push('no')};
+const second=()=>{if(!S||mode!=='host')return;if(S.left>0&&!S.pause){S.left--;if(S.left===0){if(S.ph==='q'&&!S.buzz&&!pool.length){nextTurn();reveal('Nadie respondió a tiempo','alarm')}else if(S.ph==='q'&&S.buzz){S.note='Se acabó el tiempo de '+P(S.buzz).name;push('alarm')}else if(S.ph==='q')S.left=1;else if(S.ph==='ans')toBoard();else if(S.ph==='fq'){S.ph='fj';push('alarm')}}}
+ left=S.left;tickView();if(++T%3===0){cast();net()}};
+const up=m=>{if(!S||!m||typeof m.id!=='string'||m.id.length>12)return;const p=P(m.id);
+ if(m.t==='hola'){if(!p){if(S.P.length>=12)return;S.P.push({id:m.id,name:String(m.name||'Jugador').trim().slice(0,18)||'Jugador',pts:0});push()}else cast();return}
+ if(!p)return;
+ if(m.t==='buzz')buzzIn(p.id,m.r,m.ms);
+ else if(m.t==='txt'&&S.ph==='q'&&S.buzz===p.id&&m.r===S.r){const x=String(m.x).slice(0,80);if(x!==S.txt){S.txt=x;push()}}
+ else if(m.t==='pick'&&S.turn===p.id)open(String(m.k));
+ else if(m.t==='bet'&&S.ph==='fbet'&&!(p.id in S.bets)){S.bets[p.id]=num(m.x,0,Math.max(500,p.pts));push();betsIn()}
+ else if(m.t==='fans'&&S.ph==='fq'&&!(p.id in S.fans)){S.fans[p.id]=String(m.x).slice(0,80);if(S.P.every(q=>q.id in S.fans)){S.ph='fj';S.left=0}push()}};
+const betsIn=()=>{if(S.ph==='fbet'&&S.P.every(p=>p.id in S.bets))startFinal()};
+const startFinal=()=>{S.P.forEach(p=>{if(!(p.id in S.bets))S.bets[p.id]=0});S.ph='fq';S.left=60;push()};
+/* ---------- jugador ---------- */
+const act=m=>{m.id=me;if(mode==='host')up(m);else{send('/up',m)}};
+const hello=()=>{if(mode==='player')act({t:'hola',name:myName})};
+const down=m=>{if(!m||!m.v||!(m.seq>last0))return;last0=m.seq;seenAt=Date.now();const o=V?.snd?.[1];V=m.v;if(Math.abs(left-m.left)>1||!m.left)left=m.left;if(V.snd&&o!==undefined&&o!==V.snd[1])SND[V.snd[0]]?.();draw();tickView();net()};
+let last0=0;
+setInterval(()=>{if(mode==='host')second();else if(mode==='player'){if(left>0){left--;tickView()}if(!V||!V.P.some(p=>p.id===me))hello();net()}},1000);
+const tickView=()=>{const c=$('clock');if(c){c.textContent=left||'';c.classList.toggle('low',left<=5);if(V.ph==='q'&&!V.buzz&&left>0&&left<=5)beep(740,.09)}};
+/* ---------- pantallas ---------- */
+const nm=id=>esc(V.P.find(p=>p.id===id)?.name||'');
+const isHost=()=>mode==='host';
+const link=()=>location.href.split('#')[0]+'#'+code;
+const bar=()=>`<div class="top"><span><b>Sala ${code}</b></span><button class="ghost" data-a="mute">Sonido: ${mute?'no':'sí'}</button></div><p id="net" class="net" role="status" hidden></p>`;
+const score=()=>`<div class="score">${V.P.map(p=>`<div class="${p.id===V.turn?'on':''}"><p>${esc(p.name)}${p.id===me?' (tú)':''}</p><span class="num">${p.pts}</span>${p.id===V.turn?' <small>elige</small>':''}</div>`).join('')}</div>`;
+const note=()=>V.note?`<p class="note" role="status">${esc(V.note)}</p>`:'';
+const SC={
+home:()=>stage+`<main class="wrap setup">${err?`<p class="note" role="alert">${esc(err)}</p>`:''}<section><label for="name"><h2>Tu nombre</h2></label><div class="team"><input id="name" maxlength="18" autocomplete="off" value="${esc(myName)}" placeholder="Cómo te dicen"></div></section>
+<section><h2>Entrar a una sala</h2><div class="team"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="Código de la sala" placeholder="Código de 6 letras" value="${code}"><button class="main" data-a="enter">Entrar</button></div></section>
+<section><h2>O crear una sala nueva</h2><p style="margin-bottom:12px">El que la crea es el animador: abre las preguntas y dice si la respuesta está bien. También puede jugar.</p><div class="pick">${[...B,{n:'Al azar',d:'Seis categorías mezcladas'}].map((b,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="${i===pick}"><b>${b.n}</b><span>${b.d}</span></button>`).join('')}</div>
+<h2 style="margin-top:20px">Segundos para apretar</h2><div class="seg">${[15,20,30,45].map(n=>`<button data-a="secs" data-i="${n}" aria-pressed="${n===secs}">${n}</button>`).join('')}</div><div class="row" style="margin-top:20px"><button class="main" data-a="create">Crear sala</button>${store('host')?.code?`<button class="ghost" data-a="resume">Volver a la sala ${esc(store('host').code)}</button>`:''}</div></section>
+<p><a href="jeopardy.html" style="color:#fff">Jugar en un solo celular</a></p></main>`,
+wait:()=>`<main class="wrap setup">${bar()}<h1 style="font-size:34px">Entrando a la sala...</h1><p>Si demora más de 15 segundos, revisa el código y que el animador tenga la sala abierta.</p><button class="ghost" data-a="leave">Volver</button></main>`,
+lobby:()=>`<main class="wrap setup">${bar()}<div><p>Código de la sala</p><h1 class="code">${code}</h1></div>${isHost()?`<div><p>Mándales este enlace a los demás:</p><p class="link" id="link">${esc(link())}</p><button class="main" data-a="copy">Copiar enlace</button></div>`:'<p>Ya estás adentro. Espera a que el animador empiece.</p>'}<section><h2>Jugadores: ${V.P.length}</h2><ol class="rank" style="margin:0">${V.P.map(p=>`<li><span>${esc(p.name)}${p.id===V.host?', animador':''}</span>${isHost()&&p.id!==me?`<button class="ghost" data-a="kick" data-i="${esc(p.id)}">Quitar</button>`:''}</li>`).join('')}</ol></section>${isHost()?`<button class="main" data-a="begin">${V.P.length>1?'Empezar':'Empezar solo, para probar'}</button>`:''}</main>`,
+board:()=>{const my=V.turn===me,can=my||isHost();return `<main class="wrap">${bar()}${score()}${note()}<h2 style="margin-bottom:14px">${my?'Te toca elegir un boleto':'Elige '+nm(V.turn)}</h2><div class="board">${V.cats.map((c,i)=>`<section class="cat"><h3>${esc(c)}</h3><div>${[0,1,2,3,4].map(j=>{const k=i+'-'+j,u=V.used[k];return `<button class="tk num ${u?'used':''}" ${u||!can?'disabled':''} data-a="open" data-k="${k}" aria-label="${esc(c)}, ${(j+1)*100} puntos">${(j+1)*100}</button>`}).join('')}</div></section>`).join('')}</div>${isHost()?`<div class="row" style="margin-top:24px"><button class="ghost" data-a="final">Ir a la gran final</button><button class="ghost" data-a="close">Cerrar sala</button></div>`:''}</main>`},
+q:()=>{const mine=V.buzz===me,out=V.out.includes(me),k=S&&isHost()&&S.k?S.k.split('-'):null;return `<div class="hall"><main class="wrap">${bar()}<div class="info"><span>${esc(V.cat)}, ${V.val} puntos ${V.dbl?'<span class="dbl">¡Vale doble!</span>':''}</span><span class="clock num" id="clock"></span></div><div class="screen"><p class="q">${esc(V.q)}</p>${V.en?`<p class="en" lang="en">“${esc(V.en)}”</p>`:''}</div>${note()}
+${V.buzz?(mine?`<div class="mine"><h2>¡Te toca! Dilo en voz alta o escríbelo</h2><div class="team"><input id="txt" maxlength="80" autocomplete="off" aria-label="Tu respuesta" value="${esc(V.txt)}"><button class="main" data-a="txt">Enviar</button></div></div>`:`<h2 class="who">Responde ${nm(V.buzz)}</h2>`)+(V.txt?`<p class="said">“${esc(V.txt)}”</p>`:''):`<button class="buzz" data-a="buzz" ${out||sent===V.r?'disabled':''}>${out?'Esta ya no la puedes responder':sent===V.r?'¡Apretaste!':'¡YO!'}</button>`}
+${isHost()?`<div class="hostbox"><b>Animador</b>${V.buzz?(peek?`<p>Respuesta: <strong>${esc(board().c[k[0]][1][k[1]][1])}</strong> (solo la ves tú)</p><div class="row"><button class="main" data-a="ok">Acertó</button><button class="ghost" data-a="bad">Falló</button></div>`:`<p>Cuando ${mine?'hayas respondido':'responda'}, mira la respuesta y decide.</p><button class="main" data-a="peek">Ver respuesta</button>`):'<button class="ghost" data-a="skip">Saltar pregunta</button>'}</div>`:''}</main></div>`},
+ans:()=>`<div class="hall"><main class="wrap">${bar()}<div class="info"><span>${esc(V.cat)}</span><span class="clock num" id="clock"></span></div><div class="screen"><p class="q">${esc(V.q)}</p><p class="a">${esc(V.a)}</p></div>${note()}${score()}${isHost()?'<button class="main" data-a="next">Volver al tablero</button>':''}</main></div>`,
+fbet:()=>{const p=V.P.find(x=>x.id===me),d=V.done.includes(me),m=Math.max(500,p?.pts||0);return `<div class="hall"><main class="wrap setup">${bar()}<h1 style="font-size:clamp(30px,6vw,48px)">La gran final</h1>${d?'<p class="note">Apuesta guardada. Esperando a los demás.</p>':`<label for="bet">Tienes ${p?.pts||0} puntos. ¿Cuánto apuestas? Máximo ${m}.</label><div class="team"><input id="bet" type="number" inputmode="numeric" min="0" max="${m}" step="50"><button class="main" data-a="bet">Apostar</button></div>`}<p>Listos: ${V.done.map(nm).join(', ')||'nadie todavía'}</p>${isHost()?'<button class="ghost" data-a="fgo">Seguir sin esperar a los que faltan</button>':''}</main></div>`},
+fq:()=>`<div class="hall"><main class="wrap">${bar()}<div class="info"><span>La gran final</span><span class="clock num" id="clock"></span></div><div class="screen"><p class="q">${esc(V.q)}</p></div><div style="margin-top:20px">${V.done.includes(me)?'<p class="note">Respuesta guardada. Esperando a los demás.</p>':'<label for="fa">Escribe tu respuesta. Nadie la ve hasta el final.</label><div class="team" style="margin-top:8px"><input id="fa" maxlength="80" autocomplete="off"><button class="main" data-a="fans">Enviar</button></div>'}<p>Listos: ${V.done.map(nm).join(', ')||'nadie todavía'}</p></div></main></div>`,
+fj:()=>`<div class="hall"><main class="wrap">${bar()}<div class="screen"><p class="q">${esc(V.q)}</p><p class="a">${esc(V.a)}</p></div><div class="mark">${V.P.map(p=>`<div><span>${esc(p.name)}: ${V.fans[p.id]?'“'+esc(V.fans[p.id])+'”':'no respondió'}<br><small>Apostó ${+V.bets[p.id]||0}</small></span>${isHost()?`<button class="ok" data-a="fmark" data-i="${esc(p.id)}" data-n="1" aria-pressed="${V.fok[p.id]===1}">Acertó</button><button class="no" data-a="fmark" data-i="${esc(p.id)}" data-n="-1" aria-pressed="${(V.fok[p.id]??-1)===-1}">Falló</button>`:''}</div>`).join('')}</div>${isHost()?'<button class="main" data-a="fend">Ver al ganador</button>':'<p>El animador está revisando las respuestas.</p>'}</main></div>`,
+end:()=>{const o=[...V.P].sort((a,b)=>b.pts-a.pts),w=o.filter(p=>p.pts===o[0].pts);return stage+`<main class="wrap setup">${bar()}<h1 style="font-size:clamp(32px,6vw,52px)">${w.length>1?'¡Empate! '+w.map(p=>esc(p.name)).join(' y '):'¡Ganó '+esc(w[0].name)+'!'}</h1><ol class="rank" style="margin:0">${o.map(p=>`<li class="${p.pts===o[0].pts?'w':''}"><span>${esc(p.name)}</span><span class="num">${p.pts}</span></li>`).join('')}</ol>${isHost()?`<section><h2>Otra partida, misma sala</h2><div class="pick">${[...B,{n:'Al azar',d:'Seis categorías mezcladas'}].map((b,i)=>`<button data-a="again" data-i="${i}"><b>${b.n}</b><span>${b.d}</span></button>`).join('')}</div></section><button class="ghost" data-a="close">Cerrar sala</button>`:'<p>Si el animador arma otra partida, entras solo.</p>'}</main>`}};
+const draw=()=>{const s=mode==='home'?'home':V?V.ph:'wait';if(!SC[s])return;if(V&&V.ph==='q'&&!V.buzz&&shown.r!==V.r)shown={r:V.r,at:performance.now()};const h=SC[s]();if(h===last)return;
+ const keep={},ae=document.activeElement?.id;app.querySelectorAll('input').forEach(i=>keep[i.id]=i.value);const same=app.dataset.s===s;last=h;app.innerHTML=h;app.dataset.s=s;for(const k in keep)if($(k)&&keep[k])$(k).value=keep[k];if(ae&&$(ae)&&keep[ae]!==undefined)$(ae).focus();if(!same)scrollTo(0,0);if(V)tickView();net()};
+const nameOk=()=>{myName=$('name').value.trim().slice(0,18);if(!myName){err='Escribe tu nombre primero.';draw();$('name').focus();return false}store('name',myName);err='';return true};
+const setBoard=i=>{S.b=i;S.mix=null;if(i===B.length){S.b=0;[S.mix,S.mixd]=makeMix()}};
+const A={
+mute:()=>{mute=!mute;store('mute',mute);draw()},pick:d=>{pick=+d.i;draw()},secs:d=>{secs=+d.i;draw()},
+create:()=>{if(!nameOk())return;code=mk(6);mode='host';S={code,host:me,ph:'lobby',P:[{id:me,name:myName,pts:0}],sec:secs,used:{},turn:me,r:0,left:0,note:'',out:[],bets:{},fans:{},fok:{}};setBoard(pick);awake();join();push()},
+resume:()=>{S=store('host');if(!S)return;code=S.code;mode='host';awake();join();push()},
+enter:()=>{const c=clean($('code').value);code=c;if(!nameOk())return;if(c.length!==6){err='El código tiene 6 letras o números.';return draw()}const h=store('host');if(h?.code===c)return A.resume();mode='player';V=null;last0=0;seenAt=Date.now();try{history.replaceState(null,'','#'+c)}catch(e){}awake();draw();join()},
+leave:()=>{location.hash='';location.reload()},
+copy:async()=>{const b=app.querySelector('[data-a=copy]');try{await navigator.clipboard.writeText(link());b.textContent='Enlace copiado'}catch(e){const r=document.createRange();r.selectNodeContents($('link'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Mantén apretado el enlace para copiarlo'}},
+kick:d=>{S.P=S.P.filter(p=>p.id!==d.i);push()},
+begin:()=>{S.turn=S.P[rnd(S.P.length)].id;S.note='Sorteo: parte '+P(S.turn).name;S.ph='board';push()},
+open:d=>{if(isHost())open(d.k);else act({t:'pick',k:d.k})},
+buzz:()=>{if(sent===V.r)return;sent=V.r;const m={t:'buzz',r:V.r,ms:performance.now()-shown.at};navigator.vibrate?.(60);act({...m});if(!isHost())[250,900].forEach(w=>setTimeout(()=>{if(V?.ph==='q'&&!V.buzz&&V.r===m.r)act({...m})},w));draw()},
+txt:()=>act({t:'txt',r:V.r,x:$('txt').value}),
+peek:()=>{peek=true;draw()},ok:()=>judge(true),bad:()=>judge(false),
+skip:()=>{nextTurn();reveal('Pregunta saltada')},next:()=>toBoard(),
+final:()=>{Object.assign(S,{ph:'fbet',bets:{},fans:{},fok:{},note:'',left:0});push()},
+bet:()=>act({t:'bet',x:$('bet').value}),fgo:()=>startFinal(),fans:()=>act({t:'fans',x:$('fa').value}),
+fmark:d=>{S.fok[d.i]=+d.n;push()},
+fend:()=>{S.P.forEach(p=>{p.pts+=(S.fok[p.id]===1?1:-1)*(S.bets[p.id]||0)});S.ph='end';push('win');SND.win()},
+again:d=>{setBoard(+d.i);S.P.forEach(p=>p.pts=0);Object.assign(S,{ph:'lobby',used:{},note:'',k:null,buzz:null});push()},
+close:()=>{store('host',null);location.hash='';location.reload()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.parentElement.querySelector('button')?.click()});
+code=clean(location.hash.slice(1));if(typeof mqtt==='undefined')err='No cargó la conexión. Recarga la página.';draw();
+}
+</script></body></html>
